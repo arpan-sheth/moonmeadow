@@ -16,10 +16,17 @@ It's a static page with no build step:
 
 Then open http://localhost:8000. Opening `index.html` straight from disk may not load the art.
 
-Progress is saved in the browser. Multiplayer and saving across devices use claude.ai's artifact features, so they only work on the claude.ai version. Everywhere else the game runs as single player.
+Progress is saved in the browser.
+
+## Playing together
+
+On the plain website, open Chat and make a room, then give friends the code. Their browsers connect straight to each other (WebRTC, using [Trystero](https://github.com/dmotz/trystero)), so there is no server or account to set up. Some school and work networks block this. Because players connect directly, only share codes with people you know.
+
+The claude.ai version uses claude.ai's own multiplayer instead, and can also save across devices.
 
 ## Files
 
 - `index.html`: the whole game
 - `art/`: the character art, packed into sheets
+- `vendor/`: Trystero 0.27.0, bundled (MIT license)
 - `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
