@@ -20,7 +20,7 @@ Progress is saved in the browser.
 
 ## Playing together
 
-On the plain website, open Chat and make a room, then give friends the code. Their browsers connect straight to each other (WebRTC, using [Trystero](https://github.com/dmotz/trystero)), so there is no server or account to set up. Some school and work networks block this. Because players connect directly, only share codes with people you know.
+On the plain website, open Chat and make a room, then give friends the code. The code `MOONMEADOW` is a shared room for everyone who visits. Their browsers connect straight to each other (WebRTC, using [Trystero](https://github.com/dmotz/trystero)), so there is no server or account to set up. Some school and work networks block this. Because players connect directly, only share codes with people you know.
 
 The claude.ai version uses claude.ai's own multiplayer instead, and can also save across devices.
 
