@@ -6,6 +6,10 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 - Dress up with 37 pieces of clothing you can recolor
 - Do favors for Miso the cat, Bramble the bear and Pim the frog
 - Grow a garden, fish, pick flowers, and decorate your house
+- Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
+- Cook 15 treats at home and share them with the neighbors
+- Design your own clothes with patterns, or draw your own pixel by pixel
+- Hunt for eight hidden secrets
 - Play with other people, with name tags, chat bubbles and mute
 
 ## Run it

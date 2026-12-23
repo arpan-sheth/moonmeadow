@@ -213,6 +213,48 @@ hf('twistF',"q=[(-72,2),(-80,-34),(-60,-78),(-10,-100),(42,-95),(80,-64),(94,-20
 HATS=['beret','catears','starpins','ribbons'];GLS=['ground','gsquare','gcat','gheart','gstar']
 W2=['stripe','turtleneck','hoodie','cardigan','denim','cloak','cloakf','jeans','shorts','tiered','pinafore','sneakers','maryjanes','ballet','platforms','cowgirl','moonbag']
 SIT2=['jeans','shorts','tiered','pinafore','sneakers','maryjanes','ballet','platforms','cowgirl']
+
+def npc(n,body):add(n,"WARP=False\n"+body)
+def eye(x,y,a=14,b=18):
+    c.drawPath(ell(x,y,a,b),P('#5f3930'));c.drawPath(ell(x-a*.3,y-b*.35,a*.36,b*.32),P('#ffffff'))
+npc('coral',"""for d in(-1,1):
+    for i in range(3):ink([(500+d*120,720+i*26),(500+d*(190+i*8),716+i*34),(500+d*(206+i*4),770+i*36)],15);ink([(500+d*120,720+i*26),(500+d*(190+i*8),716+i*34),(500+d*(206+i*4),770+i*36)],8,'#e8755f')
+    ink([(500+d*130,690),(500+d*200,640),(500+d*206,580)],30);ink([(500+d*130,690),(500+d*200,640),(500+d*206,580)],20,'#f08c74')
+    p=[(500+d*170,590),(500+d*150,520),(500+d*184,462),(500+d*214,470),(500+d*206,520),(500+d*236,476),(500+d*268,508),(500+d*258,570),(500+d*214,604)];wsh(p,'#f08c74','#b94a3a');ink(p,7.5,closed=True)
+    ink([(500+d*46,610),(500+d*52,540)],20);ink([(500+d*46,610),(500+d*52,540)],12,'#f08c74')
+p=[(350,700),(372,626),(440,590),(560,590),(628,626),(650,700),(620,800),(540,850),(460,850),(380,800)];wsh(p,'#f08c74','#b94a3a');ink(p,8,closed=True)
+wsh([(400,760),(500,744),(600,760),(570,826),(500,840),(430,826)],'#fbd6c2','#e0a48e');ink([(410,772),(500,756),(590,772)],3.5,'#b94a3a')
+for x in(448,552):
+    k=ring(x,520,36,38);wsh(k,'#fffdf8','#d9c4cf');ink(k,6.5,closed=True);eye(x+3,524)
+ink([(452,690),(478,712),(500,716),(522,712),(548,690)],6)
+for x in(412,588):c.drawPath(ell(x,692,25,13),P('#e0503f',.55))
+star(560,606,30,'#f7d774','#cf9d3e',5)
+""")
+npc('nib',"""b=[(320,900),(300,790),(262,750),(296,716),(256,660),(304,636),(282,570),(338,560),(338,494),(396,508),(420,446),(470,480),(512,430),(552,480),(606,452),(620,512),(680,506),(676,566),(728,584),(702,640),(746,672),(704,716),(738,760),(698,794),(684,900)]
+k=poly(np.array(b,float));wsh(k,'#9a7566','#6b4a40');c.drawPath(k,P(DK,1,0,None,5.5))
+for x,y in((340,650),(360,560),(430,520),(520,494),(610,530),(660,610),(664,700),(330,740)):ink([(x-8,y+16),(x,y-10),(x+10,y+14)],4,'#6b4a40')
+f=[(378,640),(410,560),(500,536),(590,560),(622,640),(600,720),(540,768),(500,776),(460,768),(400,720)];wsh(f,'#fbe6cf','#dcb693');ink(f,7.5,closed=True)
+for x in(386,614):
+    e=ring(x,570,30,32);wsh(e,'#c79a86','#8f6253');ink(e,6,closed=True)
+for x in(446,554):eye(x,640,13,17);ink(ring(x,640,38,36),5,closed=True)
+ink([(484,636),(500,628),(516,636)],5);shp_=ring(500,690,19,14);wsh(shp_,'#5f3930','#3a2430');c.drawPath(ell(494,685,6,4),P('#ffffff'))
+ink([(478,722),(490,732),(500,720),(510,732),(522,722)],5)
+for x in(410,590):c.drawPath(ell(x,694,22,12),P('#f48a8f',.6))
+j=[(360,900),(380,800),(450,768),(550,768),(620,800),(640,900)];wsh(j,'#7fa3a8','#4f7378');ink(j,7.5,closed=True)
+for p,h in(([(404,810),(498,826),(498,900),(404,900)],'#e06b86'),([(502,826),(596,810),(596,900),(502,900)],'#e06b86')):wsh(poly(np.array(p,float)),h,'#a83a58');c.drawPath(poly(np.array(p,float)),P(DK,1,0,None,5))
+star(550,862,20);star(450,862,20)
+""")
+npc('puff',"""b=[(360,850,70),(440,870,80),(560,870,80),(640,850,70),(400,770,70),(600,770,70),(500,790,90)]
+k=union(b);wsh(k,'#fffdfb','#d9cdec');c.drawPath(k,P(DK,1,0,None,5.5))
+for d in(-1,1):
+    p=[(500+d*108,610),(500+d*180,586),(500+d*222,622),(500+d*186,658),(500+d*116,656)];wsh(p,'#c4b0e4','#8a72bd');ink(p,6.5,closed=True);wsh([(500+d*130,622),(500+d*180,606),(500+d*200,624),(500+d*176,642),(500+d*134,642)],'#f7b9cb','#e08aa6')
+f=[(392,610),(414,540),(500,516),(586,540),(608,610),(590,700),(540,752),(460,752),(410,700)];wsh(f,'#d3c2ee','#8a72bd');ink(f,7.5,closed=True)
+w=[(410,520,46),(456,478,52),(516,462,54),(574,488,50),(600,532,40),(500,520,50)];k=union(w);wsh(k,'#fffdfb','#d9cdec');c.drawPath(k,P(DK,1,0,None,5.5))
+for x in(446,554):ink([(x-26,634),(x-12,648),(x+4,651),(x+22,640)],7);[ink([(x+a,648),(x+a*1.35,660)],4) for a in(-16,0,16)]
+ink([(486,690),(500,698),(514,690)],5);ink([(478,714),(500,726),(522,714)],5)
+for x in(420,580):c.drawPath(ell(x,680,25,14),P('#f48fb0',.65))
+star(596,470,34);star(640,520,17,'#f9b9c8','#dc7f95',4)
+""")
 # ---- render + pack
 SC_=1.2
 def shot(f,mode,seed=5):
@@ -234,12 +276,12 @@ def pack(name,items,wide=3000):
         pl[n]=(x,y);x+=im.width+3;h=max(h,im.height)
     A=Image.new('RGBA',(wide,y+h));M={}
     for n,(pos,im) in o:A.paste(im,pl[n]);M[n]=pos+[*pl[n],im.width,im.height,name]
-    A.save(f'../../art/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
+    A.save(f'../game/art/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
 import os,glob,shutil
-for f in glob.glob('../../art/*'):os.remove(f)
+for f in glob.glob('../game/art/*'):os.remove(f)
 META={}
 core={}
-for n in ['clip','crown']+HATS+GLS+['miso','bramble','pim']+[n for n in TREG if n not in('skin','frame')]:
+for n in ['clip','crown']+HATS+GLS+['miso','bramble','pim','coral','nib','puff']+[n for n in TREG if n not in('skin','frame')]:
     for k,v in render(n).items():core[n+k]=v
 META['core']=pack('core',core);SC_=1.0
 SITS=['skin','under','skirt','trousers','longskirt','greaves','lakeboots']
