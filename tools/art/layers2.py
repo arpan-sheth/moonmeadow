@@ -47,13 +47,13 @@ def leaf(x,y,l,rot):
 
 import json
 from PIL import Image
-META=json.load(open('../../art/meta.json'))
+META=json.load(open('../game/art/meta.json'))
 X0,Y0,FW,FH=190,40,760,1290
 def layer(name,fn,seed=5):
     global c,surf,R,WARP
     surf=skia.Surface(int(W*S),int(1420*S));c=surf.getCanvas();c.clear(0);c.scale(S,S);R=np.random.default_rng(seed);WARP=True
     fn();im=Image.fromarray(surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType),'RGBA')
-    b=im.getbbox();im=im.crop(b);im.save(f'../../art/{name}.webp',quality=86,method=4)
+    b=im.getbbox();im=im.crop(b);im.save(f'../game/art/{name}.webp',quality=86,method=4)
     META[name]=[round((b[0]/S-X0)/FW*100,2),round((b[1]/S-Y0)/FH*100,2),round((b[2]-b[0])/S/FW*100,2),round((b[3]-b[1])/S/FH*100,2)]
 SK,SKs='#fee6d8','#f3a995';HR,HS,PK='#dcb3cc','#a66d96','#f9b3c4'
 
@@ -90,7 +90,7 @@ def trio(name,fn_,dark,seed=5):
         surf=skia.Surface(int(W*S),int(1420*S));c=surf.getCanvas();c.clear(0);c.scale(S,S);R=np.random.default_rng(seed);WARP=True
         fn_();ims[MODE]=Image.fromarray(surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType),'RGBA')
     bs=[i.getbbox() for i in ims.values() if i.getbbox()];b=(min(x[0] for x in bs),min(x[1] for x in bs),max(x[2] for x in bs),max(x[3] for x in bs))
-    for k,i in ims.items():i.crop(b).save(f'../../art/{name}_{k}.webp',quality=84,alpha_quality=88,method=4)
+    for k,i in ims.items():i.crop(b).save(f'../game/art/{name}_{k}.webp',quality=84,alpha_quality=88,method=4)
     META[name]=[round((b[0]/S-X0)/FW*100,2),round((b[1]/S-Y0)/FH*100,2),round((b[2]-b[0])/S/FW*100,2),round((b[3]-b[1])/S/FH*100,2)]
 SKD='#a83c2c';HD='#2c1230'
 def skin():
@@ -267,4 +267,4 @@ def turbanF():
     for l in([(-92,-30),(-20,-88),(84,-98)],[(-94,-58),(-28,-108),(76,-112)],[(94,-10),(30,-74),(-60,-106)],[(100,-36),(48,-92),(-34,-124)]):ink(l,4)
     c.restore()
 trio('wrapF',wrapF,'#3a1a30');trio('drapeB',drapeB,'#3a1a30');trio('drapeF',drapeF,'#3a1a30');trio('turbanF',turbanF,'#3a1a30')
-json.dump(META,open('../../art/meta.json','w'))
+json.dump(META,open('../game/art/meta.json','w'))

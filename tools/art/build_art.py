@@ -1,5 +1,14 @@
 import re,json,sys
 t1=open('layers.py').read();t2=open('layers2.py').read()
+def sw(a,b):
+    global t1
+    assert a in t1,a[:60]
+    t1=t1.replace(a,b)
+sw("ink([(450,400),(450,470),(448,560)],6);ink([(570,396),(582,470),(586,558)],6)","ink(q,6,closed=True)")
+sw("ink(q[4:7],7);ink(q[7:]+[q[0]],7);","ink(q,6,closed=True);")
+sw("ink([(560,358),(596,370),(640,390)","ink([(592,370),(640,390)")
+sw("ink([(470,360),(430,374),(388,392)","ink([(434,374),(388,392)")
+sw("ink([(470,360),(456,410),(470,470),(462,560),(456,650),(412,653),(384,628),(396,560)],8);ink([(548,356),(566,400),(566,470),(580,560),(586,652),(630,665),(668,636)],8)","ink(jl,7,closed=True);ink(jr,7,closed=True)")
 t2=t2[t2.index("\nMODE='l';DARK="):]
 reg="REG={};TREG={}\ndef layer(n,f,seed=5):REG[n]=f\n"
 t1=t1.replace("def layer(","def _oldlayer(").replace("\nSK,SKs='#fee6d8'","\n"+reg+"SK,SKs='#fee6d8'",1)
@@ -67,6 +76,177 @@ def curls(C,w=6,sp=1):
         if sp:
             for x,y,r in C:
                 a0=R.uniform(0,6);n=R.uniform(4,6.4);ink([(x+math.cos(a0+t*n)*r*(.75-.55*t),y+math.sin(a0+t*n)*r*(.75-.55*t)) for t in np.linspace(0,1,9)],3.6)
+
+# ---- studio engine: tight closed outlines, colored linework, cel shading with folds and light
+OLD=False;LC=DK;SATN='#000000';SKIPS=[((-4,-118),(8,-142)),((0,-122),(8,-138)),((4,-134),(16,-156)),((0,-134),(-16,-152))]
+wshO,shdO,inkO=wsh,shd,ink
+def rgbh(h):h=h.lstrip('#');return np.array([int(h[i:i+2],16) for i in(0,2,4)],float)
+def hx(v):return '#%02x%02x%02x'%tuple(int(max(0,min(255,q))) for q in v)
+def linecol(sat):
+    v=rgbh(sat)*.42+np.array([66,26,40])*.58;L=v@[.3,.59,.11];return hx(v*min(1,84/max(L,1)))
+def dif(k,dx,dy):
+    q=skia.Path(k);q.offset(dx,dy);return skia.Op(k,q,skia.PathOp.kDifference_PathOp)
+def wsh(p,base,sat,off=0,pale=0,gloss=(),a=1):
+    global LC,SATN
+    if OLD:return wshO(p,base,sat,off,pale,gloss,a)
+    k=pth(p)
+    if MODE=='m':c.drawPath(k,P('#ffffff'));return
+    if MODE=='l':c.drawPath(k,P('#ffffff',1,0,CL));return
+    b=k.getBounds();z=min(b.width(),b.height());S_=MODE=='s';col_=DARK if S_ else sat
+    if S_:c.drawPath(k,P('#ffffff',1,0,CL))
+    else:c.drawPath(k,P(base,1));LC=linecol(sat);SATN=sat
+    if z<9 or (not S_ and base==sat):return
+    c.save();c.clipPath(k,True)
+    pt=[(b.left(),b.top()),(b.left()+b.width()*.55,b.bottom())]
+    def gr(cols,pos=None):
+        q=skia.Paint(AntiAlias=True,Shader=skia.GradientShader.MakeLinear(pt,cols,pos));c.drawPath(k,q)
+    def ca(h,a_):v=rgbh(h);return skia.Color(int(v[0]),int(v[1]),int(v[2]),int(a_*255))
+    if S_:gr([ca('#ffffff',.10),ca('#ffffff',0),ca(DARK,.10)],[0,.4,1])
+    else:gr([ca('#ffffff',.30),ca('#ffffff',.0),ca(sat,.30)],[0,.42,1])
+    d=min(17,z*.15)
+    for m,al in((1,.13 if S_ else .40),(.42,.12 if S_ else .34)):
+        q=dif(k,-d*m,-d*.45*m)
+        if q:c.drawPath(q,P(col_,al,.5))
+    q=dif(k,min(3.4,z*.05),min(3.4,z*.05))
+    if q:c.drawPath(q,P('#ffffff',.16 if S_ else .42,.8))
+    for g_ in gloss or ():
+        t=samp(g_);w=min(z*.045+2.2,9)
+        c.drawPath(taper(t,w,.45,.55),P('#ffffff',.26 if S_ else .55,1.1))
+    c.restore()
+def shd(k,p,h,a=.5,off=0):
+    if OLD:return shdO(k,p,h,a,off)
+    if MODE not in 'sf' or not a or h=='#f3c9cf':return
+    c.save();c.clipPath(pth(k),True);c.drawPath(sh(p),P(DARK if MODE=='s' else SATN,a*(.30 if MODE=='s' else .62),1.4));c.restore()
+def ink(p,w=6,h=DK,a=1,ghost=0,closed=False,j=1.0):
+    if OLD:return inkO(p,w,h,a,ghost,closed,j)
+    if len(p)>1 and tuple(map(tuple,p[:2])) in SKIPS:return
+    if MODE in 'ms':return
+    if MODE=='l':h='#ffffff'
+    elif h==DK:h=LC
+    s=samp(p,22,closed)
+    if closed:s=np.vstack([s,s[:12]])
+    n=len(s);d=np.gradient(s,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-6;N=np.stack([-d[:,1],d[:,0]],1);t=np.linspace(0,1,n)
+    main=w>=5
+    if closed:w=w*.60;v=np.ones(n)
+    elif main:w=w*.62;v=.78+.22*np.sin(np.pi*t);v*=np.clip(np.minimum(t/.03,(1-t)/.03),.62,1)
+    else:w=w*.74;v=np.sin(np.pi*np.clip(t*.86+.10,0,1))**.75;v=np.maximum(v,.10)
+    # weight sits on the underside, like a pen turned toward the light
+    v=v*(1+.22*np.clip(N[:,1]*np.sign(d[:,0]+1e-6),-1,1)*np.abs(d[:,0]))
+    ww=w/2*v;c.drawPath(poly(np.vstack([s+N*ww[:,None],(s-N*ww[:,None])[::-1]])),P(h,1 if main or w>2.6 or MODE!='l' else .8))
+    if not closed and main:
+        for q,i_ in((s[0],0),(s[-1],-1)):c.drawCircle(float(q[0]),float(q[1]),float(ww[i_]),P(h,1))
+_w,_i=wsh,ink
+def flow(k,A,B,n,dark=.16,w=3):
+    """hair strands laid between two guide curves"""
+    a,b=samp(A,20),samp(B,20);m=60;f=lambda s:np.stack([np.interp(np.linspace(0,1,m),np.linspace(0,1,len(s)),s[:,i]) for i in(0,1)],1);a,b=f(a),f(b);rr=np.random.default_rng(3)
+    c.save();c.clipPath(pth(k),True)
+    for i in range(n):
+        u=(i+.5)/n;x=a*(1-u)+b*u;st_=int(rr.uniform(0,14));en=int(rr.uniform(42,60));q=x[st_:en]
+        if MODE=='s':
+            c.drawPath(taper(q,rr.uniform(5,13),.4,.6),P(DARK,dark*rr.uniform(.5,1.1),1))
+            if i%3==1:c.drawPath(taper(q[3:-8]+np.array([-5,0]),rr.uniform(2.5,5),.5,.6),P('#ffffff',.24,1))
+        if MODE=='l' and i%2==0:c.drawPath(taper(q,w*rr.uniform(.6,1),.4,.6),P('#ffffff',.62))
+    c.restore()
+def halo(k,pts,w=9):
+    if MODE!='s':return
+    s=samp(pts,20);n=len(s);t=np.linspace(0,1,n);rr=np.random.default_rng(4);up=s.copy();dn=s.copy();zz=np.abs(((t*7)%1)-.5)*2;e=np.sin(np.pi*t)**.6
+    up[:,1]-=w*(.35+.65*zz)*e;dn[:,1]+=w*(.45+.75*(1-zz))*e;c.save();c.clipPath(pth(k),True);c.drawPath(poly(np.vstack([up,dn[::-1]])),P('#ffffff',.30,.9));c.restore()
+def curls(C,w=6,sp=1):
+    s0=R.bit_generator.state;k=union(C);R.bit_generator.state=s0;R.uniform(0,1,16*len(C));wsh(k,0,0)
+    if MODE=='s':
+        c.save();c.clipPath(k,True)
+        for x,y,r in C:
+            e=ell(x,y,r*.98,r*.98);q=dif(e,-r*.3,-r*.28)
+            if q:c.drawPath(q,P(DARK,.13,1.2))
+            c.drawPath(taper(np.array([(x+math.cos(a_)*r*.62,y+math.sin(a_)*r*.62) for a_ in np.linspace(3.5,5.0,10)]),r*.17,.5,.5),P('#ffffff',.34,.8))
+        c.restore()
+    if MODE=='l':
+        c.drawPath(k,P('#ffffff',1,0,None,w*.58))
+        if sp:
+            for x,y,r in C:
+                a0=R.uniform(0,6);n=R.uniform(4,6.4);ink([(x+math.cos(a0+t*n)*r*(.75-.55*t),y+math.sin(a0+t*n)*r*(.75-.55*t)) for t in np.linspace(0,1,9)],3.4)
+def blot(*a):pass
+def inside(a_,b_):return skia.Op(pth(a_),pth(b_),skia.PathOp.kIntersect_PathOp)
+def finger(A,B,w0,w1):
+    A,B=np.array(A,float),np.array(B,float);d=(B-A)/np.linalg.norm(B-A);n=np.array([-d[1],d[0]]);L=np.linalg.norm(B-A);o=[]
+    for t in(0,.45,.8,1):o.append(A+d*L*t+n*(w0+(w1-w0)*t+(1.0 if t==.8 else 0)))
+    th=math.atan2(n[1],n[0])
+    for a_ in np.linspace(0,-math.pi,7)[1:-1]:o.append(B+w1*np.array([math.cos(th+a_),math.sin(th+a_)]))
+    for t in(1,.8,.45,0):o.append(A+d*L*t-n*(w0+(w1-w0)*t+(1.0 if t==.8 else 0)))
+    return poly(np.array(o))
+def skin():
+    w_=lambda q:tuple(map(float,wp(q)))
+    Lg=[(464,590),(452,680),(430,756),(433,824),(424,884),(425,950),(436,1050),(478,1050),(486,960),(496,892),(490,828),(502,760),(518,690),(522,630)]
+    Rg=[(522,630),(542,730),(562,800),(572,850),(580,900),(594,960),(614,1050),(664,1046),(668,960),(660,888),(642,830),(638,772),(612,696),(582,590)]
+    for l in(Lg,Rg):wsh(l,0,0);ink(l,6)
+    shd(Lg,[(486,600),(530,600),(530,1050),(476,1050),(482,900),(474,830),(488,760)],0,.7);shd(Rg,[(604,600),(700,600),(700,1050),(650,1050),(648,900),(626,830),(622,760)],0,.7)
+    ink([(444,822),(458,832),(476,826)],3.4);ink([(446,838),(460,843)],2.6);ink([(592,836),(608,844),(626,834)],3.4);ink([(600,852),(612,855)],2.6)
+    nk=[(470,320),(474,372),(440,392),(505,430),(575,388),(536,366),(536,320)];wsh(nk,0,0)
+    shd(nk,[(465,325),(540,325),(538,356),(500,384),(474,362)],'',.95)
+    ink([(474,336),(475,372),(446,389)],6);ink([(537,340),(538,368),(568,384)],6);ink([(488,399),(500,394)],2.6)
+    a=[(448,466),(400,496),(350,520),(312,512),(292,454),(274,352),(304,350),(318,410),(334,458),(352,466),(394,434),(436,384),(460,392)]
+    wsh(a,0,0);shd(a,[(292,440),(330,470),(360,486),(450,440),(460,500),(350,540),(290,520)],0,.55);ink(a[:6],6.5);ink(a[6:12],6);ink([(322,470),(334,476),(344,472)],3)
+    b=[(590,376),(620,390),(648,450),(668,530),(674,600),(668,656),(642,654),(638,600),(626,540),(604,476),(588,430)]
+    hd=[(643,640),(633,662),(631,684),(636,704),(646,716),(659,712),(668,694),(671,664),(666,640)];wsh(hd,0,0);ink([(641,650),(633,664),(631,684),(636,704),(646,716),(659,712),(668,694),(671,664),(668,652)],5);ink([(645,712),(644,690)],3);ink([(656,712),(656,690)],3);ink([(632,664),(640,676),(638,688)],3)
+    wsh(b,0,0);shd(b,[(634,400),(700,400),(700,670),(656,670),(658,560),(640,470)],0,.55);ink(b[:6],6.5);ink(b[6:],5.5);ink([(640,548),(652,554)],2.6)
+    fs=[((274,304),(258,250),10.4,7.6),((287,298),(280,232),10.4,7.8),((299,299),(304,240),10,7.6),((309,308),(326,262),9,6.8),((270,330),(238,298),10,7.4)]
+    pm=sh([(262,350),(257,322),(263,300),(288,290),(314,300),(318,326),(306,354)]);H=pm
+    for A_,B_,w0,w1 in fs:H=skia.Op(H,finger(w_(A_),w_(B_),w0,w1),skia.PathOp.kUnion_PathOp)
+    wsh(H,0,0)
+    if MODE=='l':c.drawPath(H,P('#ffffff',1,0,None,3.8))
+    if MODE=='s':
+        c.save();c.clipPath(H,True)
+        for A_,B_,w0,w1 in fs[:4]:x,y=w_(B_);c.drawPath(ell(x,y+1,6,7),P('#e0504a',.20,2.5))
+        x,y=w_((292,334));c.drawPath(ell(x,y,16,12),P('#e0504a',.12,5));c.restore()
+    ink([(268,322),(284,316),(302,322)],2.6);ink([(272,342),(284,328),(286,312)],2.6);ink([(280,303),(280,295)],2.4);ink([(294,302),(293,294)],2.4);ink([(306,308),(307,300)],2.4)
+TREG['skin']=(skin,SKD)
+def trs(tb,ts):
+    tr=[(450,540),(434,630),(412,760),(392,900),(384,1010),(396,1052),(450,1062),(512,1052),(520,960),(524,840),(534,730),(556,850),(576,960),(584,1050),(640,1054),(700,1032),(696,940),(672,800),(626,650),(582,540)]
+    wsh(tr,tb,ts,gloss=[[(440,690),(420,820),(408,950)],[(566,790),(588,900),(604,1000)]])
+    shd(tr,[(498,640),(536,690),(530,800),(520,1000),(512,1070),(484,1060),(502,860),(500,740)],'',.62);shd(tr,[(640,660),(660,700),(720,960),(716,1060),(672,1050),(668,900)],'',.62);shd(tr,[(440,560),(520,572),(600,556),(612,590),(520,600),(436,590)],'',.5)
+    for q in([(400,1012),(450,990),(510,1006),(512,1024),(450,1010),(398,1030)],[(590,1010),(640,992),(696,984),(698,1004),(640,1012),(592,1030)],[(424,812),(462,826),(516,812),(500,838),(460,846),(424,832)],[(560,828),(606,836),(664,808),(660,832),(606,858),(566,850)]):shd(tr,q,'',.42)
+    ink(tr,8.5,closed=True);ink([(534,730),(530,640),(526,560)],5)
+    for l in([(414,806),(442,822),(482,814)],[(508,832),(480,846),(452,844)],[(660,806),(630,830),(600,830)],[(570,846),(596,854)],[(398,1006),(430,1022),(462,1012)],[(688,996),(660,1014),(630,1010)],[(470,880),(462,960),(468,1010)],[(622,880),(640,950),(638,990)],[(450,600),(462,640),(466,690)],[(590,600),(584,640)]):ink(l,3.6)
+    pk=[(580,694),(622,686),(638,752),(596,764)];shd(tr,[(584,752),(640,740),(644,764),(594,776)],'',.6);ink(pk,3.6,closed=True);ink([(584,712),(626,704)],3)
+def jeans():
+    trs('#8fb0d6','#5a7da9')
+    for p in([(384,1012),(450,1026),(518,1012),(516,1052),(450,1064),(390,1052)],[(578,1010),(640,1018),(702,996),(704,1034),(640,1056),(582,1050)]):wsh(p,'#c4d8ec','#8fb0d6');ink(p,5,closed=True)
+    heart(432,850,15,'#f28aa6','#d9487a',3.5)
+REG['trousers']=lambda:trs('#e3eae4','#9db4a9');REG['jeans']=jeans
+def greaves():
+    global WARP
+    L=[(404,800),(458,790),(516,804),(514,880),(506,960),(506,1060),(512,1140),(510,1192),(380,1196),(350,1180),(364,1148),(400,1112),(398,1020),(390,920),(398,860)]
+    Q=[(546,806),(600,788),(662,796),(676,870),(688,960),(692,1060),(702,1110),(740,1146),(758,1178),(746,1192),(612,1196),(606,1110),(594,1010),(572,920),(554,860)]
+    for p,m in((L,0),(Q,1)):
+        wsh(p,'#eef0ee','#a4aebb',gloss=[[(p[0][0]+16,1000),(p[0][0]+(20 if not m else 62),1100)]])
+        o=lambda P_:[(q[0]+(150+(q[1]-860)*.15 if m else 0),q[1]) for q in P_]
+        shd(p,o([(486,950),(530,950),(530,1200),(470,1200),(482,1080)]),'',.6);ink(p,7.5,closed=True)
+        for pts,b_,s__ in(([(400,866),(454,838),(508,866),(502,918),(454,944),(404,920)],'#fdf9f7','#b5b4c6'),([(410,966),(454,938),(498,966),(492,1056),(454,1106),(414,1058)],'#f9f3f3','#bda6b8')):
+            k=inside(o(pts),p);shd(p,[(x+7,y+9) for x,y in o(pts)],'',.55);wsh(k,b_,s__,gloss=[[tuple(q) for q in o([(418,pts[0][1]+8),(420,pts[0][1]+40)])]]);c.drawPath(k,P(LC,1,0,None,3.4))
+        ink(o([(454,950),(456,1020),(454,1094)]),3);ink(o([(418,884),(454,868),(492,884)]),3)
+        cf=[p[0],p[1],p[2],(p[2][0],p[2][1]+16),(p[1][0],p[1][1]+17),(p[0][0],p[0][1]+17)];cf=inside(cf,p);wsh(cf,'#f07a9b','#b9355f');c.drawPath(cf,P(LC,1,0,None,3))
+        ink([(p[10][0]-4,1166) if not m else (612,1172),(440 if not m else 680,1179),(508 if not m else 748,1170)],4,linecol('#a4aebb'))
+        fl(454 if not m else 610,896,14)
+REG['greaves']=greaves
+def straightF():
+    T_();far=[(-72,-20),(-88,20),(-92,80),(-92,150),(-84,214),(-72,170),(-66,120),(-66,60),(-62,10)];near=[(66,-20),(94,20),(100,90),(103,170),(94,262),(80,206),(74,150),(72,90),(60,24)]
+    for q in(far,near):wsh(q,0,0);ink(q[1:-1],6)
+    ink([(84,20),(90,120),(92,230)],3);ink([(78,60),(82,140),(86,200)],2.6);ink([(-78,30),(-80,180)],3);cap();c.restore()
+TREG['straightF']=(straightF,HD)
+_wB,_sB,_cap=wavyB,straightB,cap
+def cap():
+    _cap();halo(CP,[(-84,-46),(-52,-70),(-8,-82),(40,-74),(88,-40)],10)
+    for a_,b_ in(((-30,-104),(-58,-46)),((-14,-112),(-24,-34)),((14,-112),(26,-50)),((44,-100),(64,-34)),((66,-88),(84,-14))):ink([a_,((a_[0]+b_[0])/2-4,(a_[1]+b_[1])/2),b_],2.6)
+def wavyB():
+    _wB();hb=[(470,150),(560,138),(612,200),(628,300),(668,390),(742,470),(778,580),(752,690),(806,770),(872,784),(800,826),(716,790),(668,700),(640,560),(560,440),(470,430),(424,470),(400,520),(404,420),(420,300),(424,200)]
+    flow(hb,[(560,300),(610,420),(650,540),(676,690),(730,790),(800,824)],[(618,250),(650,360),(730,460),(772,580),(750,690),(860,786)],11)
+def straightB():
+    _sB();q=[(440,150),(560,138),(606,200),(622,320),(640,460),(650,600),(654,690),(610,704),(570,690),(520,560),(450,560),(416,640),(392,632),(400,480),(414,300),(420,200)]
+    flow(q,[(560,300),(570,450),(580,600),(584,700)],[(612,250),(634,430),(648,600),(650,700)],9);flow(q,[(400,300),(396,480),(394,640)],[(440,330),(434,500),(420,640)],5)
+_bB=bobB
+def bobB():
+    _bB();T_();q=[(-70,-60),(0,-104),(80,-70),(104,0),(112,70),(116,128),(70,146),(0,132),(-70,138),(-104,118),(-96,50),(-92,-10)];flow(q,[(-90,-20),(-96,60),(-96,130)],[(100,-20),(110,60),(108,136)],16);c.restore()
+for n_,f_ in(('wavyB',wavyB),('straightB',straightB),('bobB',bobB)):TREG[n_]=(f_,HD)
 # ---- wheelchair (finished-drawing coordinates)
 def ring(x,y,a,b,n=20):return [(x+math.cos(t)*a,y+math.sin(t)*b) for t in np.linspace(0,6.283,n+1)[:-1]]
 WH=[(300,870),(740,870)]
@@ -105,13 +285,18 @@ REG['chair']=chair;REG['chairfl']=chairfl;TREG['frame']=(frame,'#3a1a30')
 for n in('body','backhair','head'):REG.pop(n,None)
 
 N={};exec(open('mk.py').read().split("fn('backhair'")[0],N)
+def nw(k,a,b):
+    assert a in N[k],(k,a[:50]);N[k]=N[k].replace(a,b)
+nw('sleeveR',"ink([(560,358),(596,370),(640,390)","ink([(592,370),(640,390)")
+nw('sleeveL',"ink([(470,360),(430,374),(388,392)","ink([(434,374),(388,392)")
+nw('jacket',"ink([(470,360),(456,410),(470,470),(462,560),(456,650),(412,653),(384,628),(396,560)],8);ink([(548,356),(566,400),(566,470),(580,560),(586,652),(630,665),(668,636)],8)","ink(jl,7,closed=True);ink(jr,7,closed=True)")
 N['jacket']=re.sub(r"JC,JS='#\w+','#\w+'",'',N['jacket']);SR,SL,JK,TRS=N['sleeveR'],N['sleeveL'].replace("fl(300,420,19,'#fff3ee','#eab2a8')",""),N['jacket'],N['trous']
 def add(n,body):
     exec(f"def {n}():\n    global WARP\n"+''.join('    '+l+'\n' for l in body.split('\n') if l.strip()),globals());REG[n]=globals()[n]
 def sty(n,b,d):return f"JC,JS='{b}','{d}'\n"
 QS="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(582,470),(586,558),(520,574),(448,560),(450,470)]\n"
 QL="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(596,470),(606,596),(520,612),(430,598),(440,470)]\n"
-FILL="wsh([(440,378),(462,388),(474,500),(415,505),(408,440)],JC,JC)\nwsh([(556,382),(600,374),(632,450),(624,505),(570,500)],JC,JC)\n"
+FILL="wsh([(440,376),(470,390),(478,500),(448,520),(416,502),(402,462),(420,408)],JC,JC);ink([(416,503),(430,510),(448,520)],5)\nwsh([(556,382),(596,372),(622,420),(632,490),(622,520),(596,524),(566,490)],JC,JC);ink([(596,524),(622,520),(634,490)],5)\n"
 COLL="ink([(456,384),(480,400),(508,407),(536,400),(564,380)],COLW,COLC)\nink([(456,378),(480,394),(508,401),(536,394),(564,374)],4)\nink([(458,392),(480,406),(508,414),(536,406),(566,388)],4)\n"
 SHORT="""for s_ in([(450,378),(408,394),(366,442),(388,476),(420,474),(450,450)],[(568,372),(618,384),(656,440),(638,472),(606,472),(578,440)]):
     wsh(s_,JC,JS);ink(s_,6,closed=True)
@@ -125,15 +310,14 @@ def star(x,y,r1,b='#f7d774',s_='#cf9d3e',w=4):
     k=poly(wp(p));wsh(k,b,s_);c.drawPath(k,P(DK,1,0,None,w*.6))
 def heart(x,y,r1,b='#f0668a',s_='#b9355f',w=4):
     p=[(x,y+r1),(x-r1*.95,y+r1*.05),(x-r1*.85,y-r1*.7),(x-r1*.3,y-r1*.75),(x,y-r1*.3),(x+r1*.3,y-r1*.75),(x+r1*.85,y-r1*.7),(x+r1*.95,y+r1*.05)];wsh(p,b,s_);ink(p,w,closed=True)
-add('sweater',sty(0,'#fbe3b8','#d6ad7c')+QL+FILL+"wsh(q,JC,JS)\nfor i in range(5):ink([(470+i*22,424),(466+i*24,500),(460+i*28,590)],2.6,'#c99f68')\nink(q[4:7],6);ink(q[7:]+[q[0]],6);ink(q[6:9],6);ink([(432,580),(520,594),(604,578)],3.6)\n"+COLL.replace('COLW','10').replace('COLC',"'#eccf9c'")+SR+SL)
-add('stripe',sty(0,'#fffdf8','#d9c4cf')+QS+"wsh(q,JC,JS)\nclipl(q,[[(430,y),(520,y+8),(610,y-2)] for y in range(424,580,26)],11,'#7fb0d8')\nink(q[4:7],6);ink(q[7:]+[q[0]],6)\n"+SHORT.replace("ink(s_,6,closed=True)","clipl(s_,[[(340,y),(520,y+6),(680,y)] for y in range(398,480,26)],11,'#7fb0d8');ink(s_,6,closed=True)")+COLL.replace('COLW','9').replace('COLC',"'#7fb0d8'"))
-add('turtleneck',sty(0,'#8d6690','#5f3f66')+QS+FILL+"wsh(q,JC,JS)\nfor i in range(6):ink([(468+i*18,430),(466+i*20,560)],2.2,'#6f4c75')\nink(q[4:7],6);ink(q[7:]+[q[0]],6)\nk=[(462,350),(508,366),(552,346),(566,384),(508,408),(454,388)];wsh(k,JC,JS);ink(k,5,closed=True);ink([(458,370),(508,386),(560,366)],3)\n"+SR+SL)
-add('hoodie',sty(0,'#cbb7ea','#9478c0')+QL+FILL+"wsh(q,JC,JS);ink(q[4:7],6);ink(q[7:]+[q[0]],6);ink(q[6:9],6);ink([(430,574),(520,590),(606,572)],4)\nk=[(470,520),(564,518),(580,574),(456,576)];wsh(k,'#bda6e2',JS);ink(k,4.5,closed=True)\nstar(518,466,20)\n"+SR+SL+"k=[(438,372),(470,392),(508,412),(546,392),(584,366),(598,392),(560,424),(508,442),(454,426),(424,396)];wsh(k,'#d8c8f2',JS);ink(k,5.5,closed=True)\nink([(490,430),(486,478)],5,'#fffaf5');ink([(530,430),(536,474)],5,'#fffaf5')")
+add('sweater',sty(0,'#fbe3b8','#d6ad7c')+QL+FILL+"wsh(q,JC,JS)\nfor i in range(5):ink([(470+i*22,424),(466+i*24,500),(460+i*28,590)],2.6,'#c99f68')\nink(q,6,closed=True);ink(q[6:9],6);ink([(432,580),(520,594),(604,578)],3.6)\n"+COLL.replace('COLW','10').replace('COLC',"'#eccf9c'")+SR+SL)
+add('stripe',sty(0,'#fffdf8','#d9c4cf')+QS+"wsh(q,JC,JS)\nclipl(q,[[(430,y),(520,y+8),(610,y-2)] for y in range(424,580,26)],11,'#7fb0d8')\nink(q,6,closed=True)\n"+SHORT.replace("ink(s_,6,closed=True)","clipl(s_,[[(340,y),(520,y+6),(680,y)] for y in range(398,480,26)],11,'#7fb0d8');ink(s_,6,closed=True)")+COLL.replace('COLW','9').replace('COLC',"'#7fb0d8'"))
+add('turtleneck',sty(0,'#8d6690','#5f3f66')+QS+FILL+"wsh(q,JC,JS)\nfor i in range(6):ink([(468+i*18,430),(466+i*20,560)],2.2,'#6f4c75')\nink(q,6,closed=True)\nk=[(462,350),(508,366),(552,346),(566,384),(508,408),(454,388)];wsh(k,JC,JS);ink(k,5,closed=True);ink([(458,370),(508,386),(560,366)],3)\n"+SR+SL)
+add('hoodie',sty(0,'#cbb7ea','#9478c0')+QL+FILL+"wsh(q,JC,JS);ink(q,6,closed=True);ink(q[6:9],6);ink([(430,574),(520,590),(606,572)],4)\nk=[(470,520),(564,518),(580,574),(456,576)];wsh(k,'#bda6e2',JS);ink(k,4.5,closed=True)\nstar(518,466,20)\n"+SR+SL+"k=[(438,372),(470,392),(508,412),(546,392),(584,366),(598,392),(560,424),(508,442),(454,426),(424,396)];wsh(k,'#d8c8f2',JS);ink(k,5.5,closed=True)\nink([(490,430),(486,478)],5,'#fffaf5');ink([(530,430),(536,474)],5,'#fffaf5')")
 add('cardigan',sty(0,'#f6e3c8','#cda679')+JK+SR+SL+"for y in(430,480,530,580):\n    c.drawPath(ell(*map(float,wp((576,y+20))),6,6),P('#c9845f'))\nfor x,y in((422,470),(420,560),(620,470),(628,560)):heart(x,y,10,'#f28aa6','#d9487a',3)")
 add('denim',sty(0,'#9bbadb','#5f82ad')+JK+SR+SL+"for k in([(412,470),(446,470),(446,510),(428,520),(410,510)],[(592,470),(626,468),(630,508),(612,518),(594,510)]):wsh(k,'#86a9ce',JS);ink(k,4,closed=True)\nstar(300,430,17,'#fff3b8')")
 add('cloak',"k=[(440,380),(580,372),(660,470),(720,640),(760,860),(740,980),(620,1010),(500,994),(380,1012),(290,970),(300,800),(360,560),(400,440)];wsh(k,'#6f6aa8','#46427c');ink(k,8,closed=True)\nfor l in([(420,470),(370,700),(360,960)],[(600,460),(660,700),(680,960)]):ink(l,4)\nfor x,y,r_ in((330,860,12),(350,720,9),(700,860,13),(680,700,9),(725,940,8),(400,960,9),(640,960,11)):star(x,y,r_)")
 add('cloakf',"k=[(436,374),(472,394),(508,410),(546,394),(588,366),(604,392),(560,420),(508,436),(456,424),(420,398)];wsh(k,'#8a85c4','#46427c');ink(k,5.5,closed=True);star(508,424,16)")
-add('jeans',TRS.replace("'#e3eae4','#9db4a9'","'#8fb0d6','#5a7da9'").replace("'#8fa79c'","'#5a7da9'")+"\nfor p in([(384,1012),(450,1026),(518,1012),(516,1052),(450,1064),(390,1052)],[(578,1010),(640,1018),(702,996),(704,1034),(640,1056),(582,1050)]):wsh(p,'#c4d8ec','#8fb0d6');ink(p,5,closed=True)\nheart(432,850,15,'#f28aa6','#d9487a',3.5)")
 add('shorts',"p=[(452,546),(518,556),(584,540),(612,610),(640,690),(590,706),(540,700),(520,660),(500,706),(450,712),(402,698),(434,610)];wsh(p,'#f4b183','#c97a4c');ink(p,7,closed=True);ink([(446,574),(518,584),(592,566)],4);ink([(520,586),(522,660)],4);ink([(406,682),(450,694),(502,688)],3);ink([(540,684),(590,690),(634,674)],3)")
 add('tiered',"""for t,(y,w0,w1) in enumerate(((540,68,110),(630,104,140),(716,134,172))):
     x=516-t*3;e=y+104;p=[(x-w0,y),(x,y+8),(x+w0,y-4),(x+w1,e-10),(x+w1*.72,e+8),(x+w1*.4,e-6),(x,e+8),(x-w1*.4,e-6),(x-w1*.72,e+8),(x-w1,e-8)]
@@ -258,14 +442,31 @@ star(596,470,34);star(640,520,17,'#f9b9c8','#dc7f95',4)
 # ---- render + pack
 SC_=1.2
 def shot(f,mode,seed=5):
-    global c,surf,R,WARP,MODE,SEATNOW
+    global c,surf,R,WARP,MODE,SEATNOW,LC
+    LC=DK
     MODE=mode;surf=skia.Surface(int(W*SC_),int(1420*SC_));c=surf.getCanvas();c.clear(0);c.scale(SC_,SC_);R=np.random.default_rng(seed);WARP=True;SEATNOW=SEAT
     f();return Image.fromarray(surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType),'RGBA')
+NPCS=('miso','bramble','pim','coral','nib','puff')
+import cv2
+def contour(ims,n):
+    # one clean closed line around the whole piece, so no outline is left hanging open
+    w=1.55*SC_
+    src=ims['_m'] if '_m' in ims else ims['']
+    A=np.asarray(src)[...,3];A=cv2.morphologyEx(A,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8));u=cv2.resize(A,None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR);D=cv2.distanceTransform((u>127).astype(np.uint8),cv2.DIST_L2,5)/2
+    ln=np.clip(w+.5-D,0,1);ln=cv2.resize(ln,(A.shape[1],A.shape[0]),interpolation=cv2.INTER_AREA)*(np.asarray(src)[...,3]/255.)
+    if '_m' in ims:
+        q=np.array(ims['_l']);o=np.maximum(q[...,3],(ln*255).astype(np.uint8));q[...,:3]=255;q[...,3]=o;ims['_l']=Image.fromarray(q,'RGBA')
+    else:
+        q=np.array(ims['']).astype(np.float32);l=rgbh(LC);q[...,:3]=q[...,:3]*(1-ln[...,None])+l*ln[...,None];ims['']=Image.fromarray(q.clip(0,255).astype(np.uint8),'RGBA')
+    return ims
 def render(n):
-    global DARK,KEEP
+    global DARK,KEEP,OLD
+    OLD=n in NPCS or n=='face'
     if n in REG:ims={'':shot(REG[n],'f')}
     else:
         f,DARK=TREG[n];KEEP=n in('skin','face');ims={'_'+k:shot(f,k) for k in 'msl'};KEEP=False
+    if not OLD and n not in('skin','frame','chair','chairfl'):ims=contour(ims,n)
+    OLD=False
     bs=[i.getbbox() for i in ims.values() if i.getbbox()];b=(min(x[0] for x in bs),min(x[1] for x in bs),max(x[2] for x in bs),max(x[3] for x in bs))
     pos=[round((b[0]/SC_-X0)/FW*100,2),round((b[1]/SC_-Y0)/FH*100,2),round((b[2]-b[0])/SC_/FW*100,2),round((b[3]-b[1])/SC_/FH*100,2)]
     return {k:(pos,i.crop(b)) for k,i in ims.items()}
@@ -276,14 +477,14 @@ def pack(name,items,wide=3000):
         pl[n]=(x,y);x+=im.width+3;h=max(h,im.height)
     A=Image.new('RGBA',(wide,y+h));M={}
     for n,(pos,im) in o:A.paste(im,pl[n]);M[n]=pos+[*pl[n],im.width,im.height,name]
-    A.save(f'../game/art/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
+    A.save(f'../game/art2/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
 import os,glob,shutil
-for f in glob.glob('../game/art/*'):os.remove(f)
+for f in glob.glob('../game/art2/*'):os.remove(f)
 META={}
 core={}
 for n in ['clip','crown']+HATS+GLS+['miso','bramble','pim','coral','nib','puff']+[n for n in TREG if n not in('skin','frame')]:
     for k,v in render(n).items():core[n+k]=v
-META['core']=pack('core',core);SC_=1.0
+META['core']=pack('core',core);SC_=1.2
 SITS=['skin','under','skirt','trousers','longskirt','greaves','lakeboots']
 for SHAPE in SHAPES:
     it={}

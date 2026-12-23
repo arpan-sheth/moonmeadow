@@ -53,7 +53,7 @@ def layer(name,fn,seed=5):
     global c,surf,R,WARP
     surf=skia.Surface(int(W*S),int(1420*S));c=surf.getCanvas();c.clear(0);c.scale(S,S);R=np.random.default_rng(seed);WARP=True
     fn();im=Image.fromarray(surf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType),'RGBA')
-    b=im.getbbox();im=im.crop(b);im.save(f'../../art/{name}.webp',quality=86,method=4)
+    b=im.getbbox();im=im.crop(b);im.save(f'../game/art/{name}.webp',quality=86,method=4)
     META[name]=[round((b[0]/S-X0)/FW*100,2),round((b[1]/S-Y0)/FH*100,2),round((b[2]-b[0])/S/FW*100,2),round((b[3]-b[1])/S/FH*100,2)]
 SK,SKs='#fee6d8','#f3a995';HR,HS,PK='#dcb3cc','#a66d96','#f9b3c4'
 def backhair():
@@ -284,4 +284,4 @@ def pim():
     ink([(398,618),(440,650),(500,658),(560,650),(602,618)],7,ghost=0);c.drawPath(ell(488,578,4,3),P('#5f3930'));c.drawPath(ell(512,578,4,3),P('#5f3930'))
     hh=[(372,470),(400,404),(500,380),(600,404),(628,470),(500,446)];wsh(hh,'#8fb9c6','#4f8596');ink(hh,7,closed=True)
 layer('pim',pim)
-json.dump(META,open('../../art/meta.json','w'))
+json.dump(META,open('../game/art/meta.json','w'))

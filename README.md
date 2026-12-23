@@ -3,7 +3,7 @@
 A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 
 - Start as a blank grey sprout and make a character: skin tones, vitiligo, freckles, 17 hairstyles and hijabs, eyes, noses, expressions, five body shapes, and a wheelchair
-- Dress up with 37 pieces of clothing you can recolor
+- Dress up with 37 pieces of clothing you can recolor, and set your hair length
 - Do favors for Miso the cat, Bramble the bear and Pim the frog
 - Grow a garden, fish, pick flowers, and decorate your house
 - Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
@@ -33,6 +33,6 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 ## Files
 
 - `index.html`: the whole game
-- `art/`: the character art, packed into sheets
+- `art2/`: the character art, packed into sheets
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
 - `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
