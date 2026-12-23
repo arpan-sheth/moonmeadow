@@ -2,7 +2,7 @@
 
 A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 
-- Make a character: skin tones, vitiligo, freckles, 17 hairstyles and hijabs, eyes, noses, expressions, five body shapes, and a wheelchair
+- Start as a blank grey sprout and make a character: skin tones, vitiligo, freckles, 17 hairstyles and hijabs, eyes, noses, expressions, five body shapes, and a wheelchair
 - Dress up with 37 pieces of clothing you can recolor
 - Do favors for Miso the cat, Bramble the bear and Pim the frog
 - Grow a garden, fish, pick flowers, and decorate your house
