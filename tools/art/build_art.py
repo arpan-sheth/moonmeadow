@@ -289,14 +289,15 @@ def nw(k,a,b):
     assert a in N[k],(k,a[:50]);N[k]=N[k].replace(a,b)
 nw('sleeveR',"ink([(560,358),(596,370),(640,390)","ink([(592,370),(640,390)")
 nw('sleeveL',"ink([(470,360),(430,374),(388,392)","ink([(434,374),(388,392)")
+for k_,a_,b_ in(('sleeveR','sr=[(596,372),(640,390)','sr=[(590,376),(604,373),(640,390)'),('sleeveL','sl=[(430,376),(388,392)','sl=[(438,380),(424,376),(388,392)')):nw(k_,a_,b_)
 nw('jacket',"ink([(470,360),(456,410),(470,470),(462,560),(456,650),(412,653),(384,628),(396,560)],8);ink([(548,356),(566,400),(566,470),(580,560),(586,652),(630,665),(668,636)],8)","ink(jl,7,closed=True);ink(jr,7,closed=True)")
 N['jacket']=re.sub(r"JC,JS='#\w+','#\w+'",'',N['jacket']);SR,SL,JK,TRS=N['sleeveR'],N['sleeveL'].replace("fl(300,420,19,'#fff3ee','#eab2a8')",""),N['jacket'],N['trous']
 def add(n,body):
     exec(f"def {n}():\n    global WARP\n"+''.join('    '+l+'\n' for l in body.split('\n') if l.strip()),globals());REG[n]=globals()[n]
 def sty(n,b,d):return f"JC,JS='{b}','{d}'\n"
-QS="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(582,470),(586,558),(520,574),(448,560),(450,470)]\n"
-QL="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(596,470),(606,596),(520,612),(430,598),(440,470)]\n"
-FILL="wsh([(440,376),(470,390),(478,500),(448,520),(416,502),(402,462),(420,408)],JC,JC);ink([(416,503),(430,510),(448,520)],5)\nwsh([(556,382),(596,372),(622,420),(632,490),(622,520),(596,524),(566,490)],JC,JC);ink([(596,524),(622,520),(634,490)],5)\n"
+QS="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(582,470),(588,560),(520,573),(446,564),(450,470)]\n"
+QL="q=[(456,384),(480,400),(508,407),(536,400),(564,380),(596,470),(606,598),(520,611),(430,602),(440,470)]\n"
+FILL="wsh(sh([(440,376),(470,390),(478,500),(446,532),(404,514),(392,472),(420,408)]),JC,JC);ink([(410,517),(428,525),(446,532)],5)\nwsh(sh([(556,382),(596,372),(622,420),(632,490),(622,520),(596,524),(566,490)]),JC,JC);ink([(596,524),(622,520),(634,490)],5)\n"
 COLL="ink([(456,384),(480,400),(508,407),(536,400),(564,380)],COLW,COLC)\nink([(456,378),(480,394),(508,401),(536,394),(564,374)],4)\nink([(458,392),(480,406),(508,414),(536,406),(566,388)],4)\n"
 SHORT="""for s_ in([(450,378),(408,394),(366,442),(388,476),(420,474),(450,450)],[(568,372),(618,384),(656,440),(638,472),(606,472),(578,440)]):
     wsh(s_,JC,JS);ink(s_,6,closed=True)
@@ -314,7 +315,7 @@ add('sweater',sty(0,'#fbe3b8','#d6ad7c')+QL+FILL+"wsh(q,JC,JS)\nfor i in range(5
 add('stripe',sty(0,'#fffdf8','#d9c4cf')+QS+"wsh(q,JC,JS)\nclipl(q,[[(430,y),(520,y+8),(610,y-2)] for y in range(424,580,26)],11,'#7fb0d8')\nink(q,6,closed=True)\n"+SHORT.replace("ink(s_,6,closed=True)","clipl(s_,[[(340,y),(520,y+6),(680,y)] for y in range(398,480,26)],11,'#7fb0d8');ink(s_,6,closed=True)")+COLL.replace('COLW','9').replace('COLC',"'#7fb0d8'"))
 add('turtleneck',sty(0,'#8d6690','#5f3f66')+QS+FILL+"wsh(q,JC,JS)\nfor i in range(6):ink([(468+i*18,430),(466+i*20,560)],2.2,'#6f4c75')\nink(q,6,closed=True)\nk=[(462,350),(508,366),(552,346),(566,384),(508,408),(454,388)];wsh(k,JC,JS);ink(k,5,closed=True);ink([(458,370),(508,386),(560,366)],3)\n"+SR+SL)
 add('hoodie',sty(0,'#cbb7ea','#9478c0')+QL+FILL+"wsh(q,JC,JS);ink(q,6,closed=True);ink(q[6:9],6);ink([(430,574),(520,590),(606,572)],4)\nk=[(470,520),(564,518),(580,574),(456,576)];wsh(k,'#bda6e2',JS);ink(k,4.5,closed=True)\nstar(518,466,20)\n"+SR+SL+"k=[(438,372),(470,392),(508,412),(546,392),(584,366),(598,392),(560,424),(508,442),(454,426),(424,396)];wsh(k,'#d8c8f2',JS);ink(k,5.5,closed=True)\nink([(490,430),(486,478)],5,'#fffaf5');ink([(530,430),(536,474)],5,'#fffaf5')")
-add('cardigan',sty(0,'#f6e3c8','#cda679')+JK+SR+SL+"for y in(430,480,530,580):\n    c.drawPath(ell(*map(float,wp((576,y+20))),6,6),P('#c9845f'))\nfor x,y in((422,470),(420,560),(620,470),(628,560)):heart(x,y,10,'#f28aa6','#d9487a',3)")
+add('cardigan',sty(0,'#f6e3c8','#cda679')+JK+SR+SL+"for y in(430,480,530,580):\n    c.drawPath(ell(*map(float,wp((592,y+20))),6,6),P('#c9845f'))\nfor x,y in((422,470),(420,560),(620,470),(628,560)):heart(x,y,10,'#f28aa6','#d9487a',3)")
 add('denim',sty(0,'#9bbadb','#5f82ad')+JK+SR+SL+"for k in([(412,470),(446,470),(446,510),(428,520),(410,510)],[(592,470),(626,468),(630,508),(612,518),(594,510)]):wsh(k,'#86a9ce',JS);ink(k,4,closed=True)\nstar(300,430,17,'#fff3b8')")
 add('cloak',"k=[(440,380),(580,372),(660,470),(720,640),(760,860),(740,980),(620,1010),(500,994),(380,1012),(290,970),(300,800),(360,560),(400,440)];wsh(k,'#6f6aa8','#46427c');ink(k,8,closed=True)\nfor l in([(420,470),(370,700),(360,960)],[(600,460),(660,700),(680,960)]):ink(l,4)\nfor x,y,r_ in((330,860,12),(350,720,9),(700,860,13),(680,700,9),(725,940,8),(400,960,9),(640,960,11)):star(x,y,r_)")
 add('cloakf',"k=[(436,374),(472,394),(508,410),(546,394),(588,366),(604,392),(560,420),(508,436),(456,424),(420,398)];wsh(k,'#8a85c4','#46427c');ink(k,5.5,closed=True);star(508,424,16)")
@@ -551,6 +552,66 @@ for x in(420,580):c.drawPath(ell(x,680,25,14),P('#f48fb0',.65))
 star(596,470,34);star(640,520,17,'#f9b9c8','#dc7f95',4)
 """)
 # ---- render + pack
+# ---- crisp corners everywhere: a sharp turn in a pattern piece stays sharp
+TURN=57
+def corners(p,closed):
+    q=np.array(p,float);n=len(q)
+    if n<4:return []
+    o=[]
+    for i in range(n) if closed else range(1,n-1):
+        a=q[i]-q[i-1];b=q[(i+1)%n]-q[i];d=abs((math.degrees(math.atan2(b[1],b[0])-math.atan2(a[1],a[0]))+180)%360-180)
+        if d>TURN:o.append(i)
+    return o
+def csamp(p,closed,n=16):
+    k=corners(p,closed) if MODE=='f' and not OLD else []
+    if not k:return samp(p,n,closed),0
+    q=[tuple(map(float,v)) for v in p]
+    if closed:q=q[k[0]:]+q[:k[0]]+[q[k[0]]];ks=[i-k[0] for i in k]+[len(q)-1]
+    else:ks=[0]+k+[len(q)-1]
+    o=[]
+    for a,b in zip(ks,ks[1:]):
+        s=q[a:b+1]
+        if len(s)==2:
+            u,v=map(np.array,s);s=wp(np.array([u+(v-u)*t for t in np.linspace(0,1,7)]))
+        else:s=samp(s,n)
+        o.append(s if not o else s[1:])
+    return np.vstack(o),1
+def pth(p):
+    if isinstance(p,skia.Path):return p
+    s,k=csamp(p,True);return poly(s) if k else sh(p)
+_ink=ink
+def ink(p,w=6,h=DK,a=1,ghost=0,closed=False,j=1.0):
+    if MODE!='f' or OLD or len(p)<4 or (tuple(map(tuple,p[:2])) in SKIPS):return _ink(p,w,h,a,ghost,closed,j)
+    s,k=csamp(p,closed)
+    if not k:return _ink(p,w,h,a,ghost,closed,j)
+    q=P(LC if h==DK else h,1,0,None,w*(.62 if w>=5 else .6));q.setStrokeJoin(skia.Paint.kMiter_Join);q.setStrokeMiter(3);path=poly_open(s)
+    if closed:path.close()
+    c.drawPath(path,q)
+def drop(q,lo,hi):
+    # a top leaves a shadow on whatever is tucked under it
+    k=skia.Path(pth(q));k.offset(3,13);k=skia.Op(k,pth(q),skia.PathOp.kDifference_PathOp)
+    k=skia.Op(k,cut([(438,lo),(436,hi)],[(436,hi),(608,hi)],[(608,hi),(596,lo)],[(596,lo),(438,lo)]),skia.PathOp.kIntersect_PathOp)
+    if k:c.drawPath(k,P('#5a2440',.26,.8))
+QA=[(456,384),(480,400),(508,407),(536,400),(564,380),(582,470),(588,560),(520,573),(446,564),(450,470)]
+QB=[(456,384),(480,400),(508,407),(536,400),(564,380),(596,470),(606,598),(520,611),(430,602),(440,470)]
+def wrap(n,q,lo,hi):
+    f=REG[n]
+    def g():
+        drop(q,lo,hi);f()
+    REG[n]=g
+for n_ in('blouse','stripe','turtleneck'):wrap(n_,QA,540,592)
+for n_ in('sweater','hoodie'):wrap(n_,QB,576,630)
+SOFT=False
+_corn=corners
+def corners(p,closed):return [] if SOFT else _corn(p,closed)
+def soft(f):
+    def g(*a,**k):
+        global SOFT
+        s=SOFT;SOFT=True
+        try:return f(*a,**k)
+        finally:SOFT=s
+    return g
+fl=soft(fl);leaf=soft(leaf)
 SC_=1.2
 def shot(f,mode,seed=5):
     global c,surf,R,WARP,MODE,SEATNOW,LC
@@ -588,9 +649,9 @@ def pack(name,items,wide=3000):
         pl[n]=(x,y);x+=im.width+3;h=max(h,im.height)
     A=Image.new('RGBA',(wide,y+h));M={}
     for n,(pos,im) in o:A.paste(im,pl[n]);M[n]=pos+[*pl[n],im.width,im.height,name]
-    A.save(f'../game/art3/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
+    A.save(f'../game/art4/{name}.webp',quality=88,alpha_quality=92,method=4);print(name,A.size,len(items));return M
 import os,glob,shutil
-for f in glob.glob('../game/art3/*'):os.remove(f)
+for f in glob.glob('../game/art4/*'):os.remove(f)
 META={}
 core={}
 for n in ['clip','crown']+HATS+GLS+['miso','bramble','pim','coral','nib','puff']+[n for n in TREG if n not in('skin','frame')]:
