@@ -9,7 +9,8 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 - Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
 - Cook 15 treats at home and share them with the neighbors
 - Design your own clothes with patterns, or draw your own pixel by pixel
-- Hunt for eight hidden secrets
+- Hunt for nine hidden secrets, including a warm egg that hatches into your own pet
+- Crawl into a realistic blanket fort where your pet is asleep, and peek at what it's dreaming about
 - Play with other people, with name tags, chat bubbles and mute
 
 ## Run it
@@ -34,5 +35,6 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 
 - `index.html`: the whole game
 - `art5/`: the character art, packed into sheets
+- `fort/`: the blanket fort pictures, rendered with Blender from the scripts in `tools/fort/`
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
 - `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
