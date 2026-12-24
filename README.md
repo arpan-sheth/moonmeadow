@@ -33,6 +33,6 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 ## Files
 
 - `index.html`: the whole game
-- `art2/`: the character art, packed into sheets
+- `art3/`: the character art, packed into sheets
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
 - `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
