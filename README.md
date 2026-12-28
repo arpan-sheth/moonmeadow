@@ -6,7 +6,10 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 - Dress up with 53 pieces of clothing you can recolor, and set your hair length
 - Do favors for Miso the cat and your neighbors, and hatch the mysterious egg
 - Shop at Marigold's stall for hats, furniture and ingredients you can't get anywhere else
-- Open the phone to play Petal Catch, Cat Hop, Cake Stack and Match Up, and to rename any character
+- Open the phone to play Petal Catch, Cat Hop, Cake Stack and Match Up, to rename any character, and to call the bus
+- Ride the bus between Home, Windmill Hill, Lily Pond, Picnic Glade, Sunny Shore, Maple Hollow and Cloudtop
+- Walk with the joystick, the arrow keys or a tap
+- Play with no internet after opening the website once
 - Grow a garden, fish, pick flowers, and decorate your house
 - Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
 - Cook 15 treats at home and share them with the neighbors
@@ -27,7 +30,7 @@ Progress is saved in the browser.
 
 ## Playing together
 
-Say yes to chat when the game starts and you join everyone else who is playing. For just your friends, open Chat, press Private rooms, make one, and send them the code.
+Say yes to chat when the game starts and you join everyone else who is playing. For just your friends, open Chat, press Private rooms, make one, and send them the code. Anyone in a private room can rename it for everyone there, and the game remembers your last six rooms.
 
 On the plain website, players' browsers connect straight to each other (WebRTC, using [Trystero](https://github.com/dmotz/trystero)), so there is no server or account to set up. Some school and work networks block this, and because players connect directly, their IP addresses are visible to each other. The shared chat is not moderated beyond a word filter and mute.
 
@@ -38,5 +41,6 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 - `index.html`: the whole game
 - `art6/`: the character art, packed into sheets
 - `fort/`: the blanket fort pictures, rendered with Blender from the scripts in `tools/fort/`
+- `sw.js`, `manifest.webmanifest`: save the game on the device for offline play. If you add a new art file, add its name to `FILES` in `sw.js`
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
 - `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.

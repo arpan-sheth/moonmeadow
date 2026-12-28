@@ -1,0 +1,22 @@
+{
+ "name": "Moonmeadow",
+ "short_name": "Moonmeadow",
+ "description": "A cozy little world. Works offline.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e6b9c6",
+ "theme_color": "#7f688d",
+ "icons": [
+  {
+   "src": "icon-big.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
