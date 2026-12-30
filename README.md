@@ -11,7 +11,7 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 - Ride the bus between Home, Windmill Hill, Lily Pond, Picnic Glade, Sunny Shore, Maple Hollow and Cloudtop
 - Walk with the joystick, the arrow keys or a tap
 - Play with no internet after opening the website once
-- Grow a garden, fish, pick flowers, and decorate your house
+- Grow a garden, fish, pick flowers, and decorate your house. Tap a piece in Decorate and press Turn (or R) to turn it
 - Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
 - Cook 23 treats at home and share them with the neighbors
 - Design your own clothes with patterns, or draw your own pixel by pixel

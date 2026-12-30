@@ -36,7 +36,7 @@ class Pet:
 def noise3(p,sc,seed=0):
     r=np.random.default_rng(seed);g=r.random((32,32,32));q=(p*sc)%32;return map_coordinates(g,q.reshape(-1,3).T,order=1,mode='grid-wrap').reshape(p.shape[:-1])
 def curled(kind):
-    z=Pet();C={'cat':(1,.060,.062),'dog':(1.08,.064,.066),'fox':(1.0,.056,.058),'dragon':(1.05,.058,.062),'bunny':(.86,.068,.056)}[kind];S,B,H=C
+    z=Pet();C={'cat':(1,.060,.062),'dog':(1.08,.064,.066),'fox':(1.0,.056,.058),'dragon':(1.05,.058,.062),'bunny':(.86,.068,.056),'bear':(1.10,.066,.074)}[kind];S,B,H=C
     A=[(200,.066),(165,.080),(125,.082),(85,.079),(45,.073),(10,.066),(-18,.056)];pts=[(math.cos(math.radians(a))*.138*S+0,math.sin(math.radians(a))*.108*S+.045,r*1.02*S*.98) for a,r in A];z.path(pts,[r*S for _,r in A],.03)
     z.c((-.125*S,-.01,.05),(-.06*S,-.085,.03),.050*S,.024*S,.03,'leg');z.c((-.06*S,-.085,.026),(.0,-.125,.021),.021*S,.019*S,.012,'paw')
     hc=np.array((.080*S,-.095,.068 if kind!='bunny' else .075));f=unit((-.38,-1,-.10));u=unit(np.array((.16,0,1))-f*np.dot((.16,0,1),f));r=np.cross(f,u);z.hc,z.F,z.U,z.R,z.H=hc,f,u,r,H;B3=np.array([r,f,u]);W=lambda a,b,c:hc+r*a*H+f*b*H+u*c*H
@@ -50,6 +50,10 @@ def curled(kind):
         z.c(W(0,.6,-.22),W(0,1.42,-.34),H*.42,H*.30,.02,'muzzle')
         for q in(-1,1):z.c(W(q*.80,-.05,.62),W(q*1.18,.12,-.02),.017,.021,.010,'ear');z.c(W(q*1.18,.12,-.02),W(q*1.16,.26,-.62),.021,.011,.010,'ear')
         T=[(-.20,.02,.05),(-.23,-.07,.04),(-.21,-.15,.03),(-.14,-.20,.026)];z.path(T,[.026,.022,.018,.012],.012,'tail')
+    if kind=='bear':
+        z.e(W(0,.82,-.26),(H*.50,H*.50,H*.38),B3,.018,'muzzle')
+        for q in(-1,1):z.e(W(q*.70,-.10,.80),(H*.40,H*.20,H*.40),B3,.010,'ear')
+        z.e((-.205,.0,.075),(.032,.030,.030),np.eye(3),.012,'tail')
     if kind=='fox':
         z.c(W(0,.55,-.2),W(0,1.62,-.34),H*.36,H*.15,.024,'muzzle')
         for q in(-1,1):z.c(W(q*.60,-.05,.6),W(q*.86,-.1,1.72),.022,.004,.012,'ear');z.c(W(q*.36,.0,.7),W(q*.82,-.1,1.6),.012,.003,.012,'ear')
@@ -90,7 +94,7 @@ def round_(kind):
         for q in(-1,1):z.c((q*.12,-.10,.035),(q*.165,-.165,.018),.034,.026,.014,'leg');z.c((q*.13,.15,.03),(q*.17,.20,.018),.03,.022,.014,'leg')
     return z
 SC=1.24
-FURRY={'cat':.017,'dog':.019,'fox':.024,'bunny':.021,'hamster':.018,'duck':.007}
+FURRY={'cat':.017,'dog':.019,'fox':.024,'bunny':.021,'bear':.022,'hamster':.018,'duck':.007}
 def vcol(o,name,c):
     a=o.data.attributes.new(name,'FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([c,np.ones((len(c),1))],1).astype(np.float32).ravel())
 def attr_mat(name,rough=.6,**k):
@@ -99,8 +103,8 @@ def zones(kind,z,p):
     """mask per point: R second color, G spots, B stripes"""
     t=z.tagof(p);n=len(p);R_=np.zeros(n);H=z.H;loc=(p-z.hc);a,b,c=loc@z.R/H,loc@z.F/H,loc@z.U/H;face=np.linalg.norm(loc,axis=1)<H*1.9;nz=noise3(p,38,3)*.5+noise3(p,90,4)*.25-.37
     soft=lambda x,w=.12:np.clip(x/w+.5,0,1)
-    if kind in('cat','fox','dog','bunny','hamster','dragon'):R_=np.maximum(R_,(t=='muzzle')*soft(-c-.02+nz*.4)*1.0);R_=np.maximum(R_,face*(t!='ear')*soft(-c-.52+nz*.5)*(b>.1))
-    if kind in('cat','fox','dog','bunny'):R_=np.maximum(R_,(t=='paw')*1.0)
+    if kind in('cat','fox','dog','bunny','bear','hamster','dragon'):R_=np.maximum(R_,(t=='muzzle')*soft(-c-.02+nz*.4)*1.0);R_=np.maximum(R_,face*(t!='ear')*soft(-c-.52+nz*.5)*(b>.1))
+    if kind in('cat','fox','dog','bunny','bear'):R_=np.maximum(R_,(t=='paw')*1.0)
     if kind=='fox':R_=np.maximum(R_,(t=='tail')*soft(p[:,0]+.035+nz*.09,.04));
     if kind=='cat':R_=np.maximum(R_,(t=='tail')*soft(p[:,0]-.045+nz*.05,.03))
     if kind=='dog':R_=np.maximum(R_,(t=='ear')*1.0)
@@ -133,19 +137,19 @@ def make(kind,mask=False,density=1.0,root=(0,0,0)):
         if kind=='dragon':col[t=='horn']=lin('#e9dcc0')[:3]
         if fur:
             e=(t=='ear');loc=(v-z.hc)@z.F;g=z.grad(v);g/=np.linalg.norm(g,axis=1)[:,None]+1e-9;inn=e&((g@z.F)>.35)
-            if kind in('cat','fox','bunny'):col[inn]=lin('#d9a29a')[:3]
+            if kind in('cat','fox','bunny','bear'):col[inn]=lin('#d9a29a')[:3]
     if mask and kind=='duck':col=col*(t!='bill')[:,None]
     body=mesh('pet',v,f,base.m);vcol(body,'Cd',col);body.location=root;body.scale=(SC,)*3
     fx=(lambda c,**k:M('fx',Base_Color=(0,0,0,1),Roughness=1,Specular_IOR_Level=0)) if mask else (lambda c,**k:M('fx',Base_Color=c,**k));O=[]
     # shut eyes, nose, mouth
-    dk=fx(dark,Roughness=.4);eyeA={'cat':(.44,.10,.85),'dog':(.46,.14,.85),'fox':(.44,.10,.9),'bunny':(.62,.12,.75),'dragon':(.52,.12,.85),'hamster':(.46,.16,.85),'duck':(.62,.18,.72),'frog':(.62,.50,.80),'turtle':(.55,.22,.8)}[kind];lift=.0025+(.0035 if fur else 0)
+    dk=fx(dark,Roughness=.4);eyeA={'cat':(.44,.10,.85),'dog':(.46,.14,.85),'bear':(.46,.16,.85),'fox':(.44,.10,.9),'bunny':(.62,.12,.75),'dragon':(.52,.12,.85),'hamster':(.46,.16,.85),'duck':(.62,.18,.72),'frog':(.62,.50,.80),'turtle':(.55,.22,.8)}[kind];lift=.0025+(.0035 if fur else 0)
     for q in(-1,1):
         L=[]
         for i in range(9):
             s_=i/8*2-1;w=.22*(1.15 if kind in('hamster','bunny','frog') else 1);o=W(q*eyeA[0]+s_*w,2.6,eyeA[1]-.10*(1-s_*s_)+(.05*s_*q));h=z.cast(o,-z.F);n=unit(z.grad(h[None])[0]);L.append(tuple(h+n*lift))
         o=tube('eye',L,.0026,dk.m,6);O.append(o)
-    if kind in('cat','dog','fox','bunny','hamster','dragon'):
-        nc={'cat':pink,'dog':dark,'fox':dark,'bunny':pink,'hamster':pink,'dragon':dark}[kind];cy={'cat':-.13,'dog':-.12,'fox':-.26,'bunny':-.06,'hamster':-.1,'dragon':-.1}[kind];h=z.cast(W(0,3,cy),-z.F);nr={'cat':.0085,'dog':.0125,'fox':.0095,'bunny':.0075,'hamster':.007,'dragon':0}[kind]
+    if kind in('cat','dog','fox','bunny','bear','hamster','dragon'):
+        nc={'bear':dark,'cat':pink,'dog':dark,'fox':dark,'bunny':pink,'hamster':pink,'dragon':dark}[kind];cy={'bear':-.08,'cat':-.13,'dog':-.12,'fox':-.26,'bunny':-.06,'hamster':-.1,'dragon':-.1}[kind];h=z.cast(W(0,3,cy),-z.F);nr={'bear':.0135,'cat':.0085,'dog':.0125,'fox':.0095,'bunny':.0075,'hamster':.007,'dragon':0}[kind]
         if nr:O.append(blob('nose',h+z.F*(.002+lift*.6),(nr*1.25,nr*.8,nr*.85),B3,fx(nc,Roughness=.28,Coat_Weight=.5).m))
         else:
             for q in(-1,1):O.append(blob('nose',z.cast(W(q*.18,3,cy+.03),-z.F),(.0045,.003,.003),B3,dk.m))
@@ -153,7 +157,7 @@ def make(kind,mask=False,density=1.0,root=(0,0,0)):
             for q in(-1,1):L=[tuple((lambda h_:h_+z.F*lift*.8)(z.cast(W(q*x,3,cy-y),-z.F))) for x,y in((0,.16),(.02,.25),(.12,.31),(.22,.27))];O.append(tube('mouth',L,.0011,dk.m,6))
             wh=fx(lin('#f7f1ea'),Roughness=.4)
             for q in(-1,1):
-                for i in range(6):p0=z.cast(W(q*.30,3,cy-.10-.04*i%3),-z.F);d=unit(z.R*q*1.0+z.F*.25+z.U*(.22-.10*i));ln=.055+.012*(i%3);O.append(tube('wh',[tuple(p0),tuple(p0+d*ln*.5+z.U*.002),tuple(p0+d*ln-z.U*.010)],.00032,wh.m,6))
+                for i in range(0 if kind=='bear' else 6):p0=z.cast(W(q*.30,3,cy-.10-.04*i%3),-z.F);d=unit(z.R*q*1.0+z.F*.25+z.U*(.22-.10*i));ln=.055+.012*(i%3);O.append(tube('wh',[tuple(p0),tuple(p0+d*ln*.5+z.U*.002),tuple(p0+d*ln-z.U*.010)],.00032,wh.m,6))
     if kind in('frog','turtle','duck'):
         L=[]
         for i in range(13):
@@ -169,7 +173,7 @@ def make(kind,mask=False,density=1.0,root=(0,0,0)):
         loc=p-z.hc;a,b,c=loc@z.R/H,loc@z.F/H,loc@z.U/H;near=np.linalg.norm(loc,axis=1)/H;L=FURRY[kind]*np.ones(n);L*=np.where(near<1.5,.55,1);L[tg=='muzzle']*=.62;L[tg=='paw']=.0065;L[tg=='ear']*=.5;L[tg=='tail']*={'fox':1.15,'cat':1.05}.get(kind,1.0);L*=rr.uniform(.65,1.15,n)
         keep=np.ones(n,bool);hy=np.array([z.cast(W(0,3,-.12),-z.F)])[0];keep&=np.linalg.norm(p-hy,axis=1)>.0085;
         if kind=='duck':keep&=tg!='bill'
-        if kind in('cat','fox','bunny'):keep&=~((tg=='ear')&((g@z.F)>.35)&(rr.random(n)<.8))
+        if kind in('cat','fox','bunny','bear'):keep&=~((tg=='ear')&((g@z.F)>.35)&(rr.random(n)<.8))
         # hair lies backward along the body, away from the face
         th=np.arctan2(p[:,1]-.045,p[:,0]);al=np.stack([-np.sin(th),np.cos(th),np.zeros(n)],1);fl=np.where((near<1.6)[:,None],-z.F*.9+(a[:,None]*z.R)*.35+(c[:,None]*z.U)*.25,al)
         if kind in('hamster','duck'):fl=np.where((near<1.5)[:,None],fl,np.array([0,1,-.25]))
