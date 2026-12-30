@@ -43,4 +43,4 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 - `fort/`: the blanket fort pictures, rendered with Blender from the scripts in `tools/fort/`
 - `sw.js`, `manifest.webmanifest`: save the game on the device for offline play. If you add a new art file, add its name to `FILES` in `sw.js`
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
-- `tools/art/`: the Python scripts that draw the sheets. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
+- `tools/art/`: the Python scripts that draw the sheets. `hair.py` draws the hairstyles and `closet.py` the newer clothes and shoes. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
