@@ -3,16 +3,17 @@
 A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 
 - Start as a blank grey sprout and make a character: skin tones, vitiligo, freckles, 17 hairstyles and hijabs, eyes, noses, expressions, five body shapes, and a wheelchair
-- Dress up with 53 pieces of clothing you can recolor, and set your hair length
+- Dress up with 75 pieces of clothing you can recolor, and set your hair length
 - Do favors for Miso the cat and your neighbors, and hatch the mysterious egg
-- Shop at Marigold's stall for hats, furniture and ingredients you can't get anywhere else
+- Shop at Marigold's stall. Her stock goes around in a circle: Bunch one, Bunch two, Bunch three, Bunch four, then Bunch one again. Clothes change every Monday, furniture and the basket change every day
+- Mind the rain: stay out too long and you catch a cold. An umbrella and a raincoat together keep you dry (U opens the umbrella)
 - Open the phone to play Petal Catch, Cat Hop, Cake Stack and Match Up, to rename any character, and to call the bus
 - Ride the bus between Home, Windmill Hill, Lily Pond, Picnic Glade, Sunny Shore, Maple Hollow and Cloudtop
 - Walk with the joystick, the arrow keys or a tap
 - Play with no internet after opening the website once
 - Grow a garden, fish, pick flowers, and decorate your house
 - Find the secret door in the woods and visit Sunny Shore, Maple Hollow and Cloudtop, each with a new neighbor
-- Cook 15 treats at home and share them with the neighbors
+- Cook 23 treats at home and share them with the neighbors
 - Design your own clothes with patterns, or draw your own pixel by pixel
 - Hunt for nine hidden secrets, including a warm egg that hatches into your own pet
 - Crawl into a realistic blanket fort where your pet is asleep, and peek at what it's dreaming about
@@ -43,4 +44,4 @@ The claude.ai version uses claude.ai's own multiplayer instead, and can also sav
 - `fort/`: the blanket fort pictures, rendered with Blender from the scripts in `tools/fort/`
 - `sw.js`, `manifest.webmanifest`: save the game on the device for offline play. If you add a new art file, add its name to `FILES` in `sw.js`
 - `vendor/`: Trystero 0.27.0, bundled (MIT license)
-- `tools/art/`: the Python scripts that draw the sheets. `hair.py` draws the hairstyles and `closet.py` the newer clothes and shoes. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
+- `tools/art/`: the Python scripts that draw the sheets. `hair.py` draws the hairstyles, `closet.py` the newer clothes and shoes, and `pose.py` (run it after `closet.py`) makes the arms-down pose. Run `python3 build_art.py` from that folder (needs `skia-python`, `numpy`, `pillow`). It also writes `meta_flat.json`, which is the `META` table in `index.html`.
