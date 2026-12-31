@@ -4,7 +4,8 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 
 - Start as a blank grey sprout and make a character: skin tones, vitiligo, freckles, 17 hairstyles and hijabs, eyes, noses, expressions, five body shapes, and a wheelchair
 - Dress up with 75 pieces of clothing you can recolor, and set your hair length
-- Do favors for Miso the cat and your neighbors, and hatch the mysterious egg
+- Do favors for Miso the cat and your neighbors: a story favor each day (20 in all), plus two little favors every day, for ever
+- Hatch the mysterious egg
 - Shop at Marigold's stall. Her stock goes around in a circle: Bunch one, Bunch two, Bunch three, Bunch four, then Bunch one again. Clothes change every Monday, furniture and the basket change every day
 - Mind the rain: stay out too long and you catch a cold. An umbrella and a raincoat together keep you dry (U opens the umbrella)
 - Open the phone to play Petal Catch, Cat Hop, Cake Stack and Match Up, to rename any character, and to call the bus
