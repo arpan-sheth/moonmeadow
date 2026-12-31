@@ -8,6 +8,7 @@ A peaceful, cozy RPG that runs in the browser. No battles and no game over.
 - Hatch the mysterious egg
 - Walk into Marigold's shop. Try clothes on in the trial room before you buy, and sell flowers, fish, food, clothes and furniture you don't need at the counter. Her stock goes around in a circle: Bunch one, Bunch two, Bunch three, Bunch four, then Bunch one again. Clothes change every Monday, furniture and the basket change every day
 - Mind the rain: stay out too long and you catch a cold. An umbrella and a raincoat together keep you dry (U opens the umbrella)
+- Pick what you say to neighbors: sweet, silly or grumpy. They remember, and it changes how they talk to you
 - Open the phone to play Petal Catch, Cat Hop, Cake Stack and Match Up, to rename any character, and to call the bus
 - Ride the bus between Home, Windmill Hill, Lily Pond, Picnic Glade, Sunny Shore, Maple Hollow and Cloudtop
 - Walk with the joystick, the arrow keys or a tap
