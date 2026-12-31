@@ -45,7 +45,8 @@ def keepmask(b,short=0):
 INK=(0x59,0x41,0x5b)
 def rest_rgba(b,n):
     F=full(b,n);e=warp(105,430,b,0);k,c=keepmask(b,F[int(e[1]*K),int(e[0]*K)+OX,3]<40);T=pm(F)*(k[...,None]/255.)
-    arm=pm(F)*(right(b,312)[...,None]/255.);return un(over(T,turn(arm,b)))
+    A=right(b,312)
+    arm=pm(F)*(A[...,None]/255.);return un(over(T,turn(arm,b)))
 def rest_skin(b,q):
     L={x:full(b,'skin%s_%s'%(q,x)) for x in 'msl'};k,c=keepmask(b);R=right(b,345);o={}
     am=turn(pm(L['m'])*(R[...,None]/255.),b);cov=1-am[...,3:]/255.
@@ -60,11 +61,13 @@ def hand(b,a):
         y=370+30*i;r=M[int((y-16)*K):int((y+16)*K)];x=np.where(r.max(0)>25)[0];o.append(round(float((x.max()-OX)/K+2),1))
     return o
 if __name__=='__main__':
-    extra=re.findall(r"\{id:'(\w+)',s:'(?:top|outer)'",s);names=[n for n in extra if n in META['avg'] and n!='cloak'];out={b:{} for b in SHAPES}
+    extra=re.findall(r"\{id:'(\w+)',s:'(?:top|outer)'",s);names=[n for n in extra if n in META['avg']];out={b:{} for b in SHAPES}
     for b in SHAPES:
         for q in('','@'):
             for x,F in rest_skin(b,q).items():out[b]['skin%s_%s'%(q,x)]=F
-        for n in names:out[b][n]=rest_rgba(b,n)
+        for n in names+['cloaks']:
+            if n!='cloak':out[b][n]=rest_rgba(b,n)
+        out[b]['cloak']=un(over(pm(full(b,'cloakf')),pm(out[b]['cloaks'])))
     it=[]
     for b in out:
         box=None
