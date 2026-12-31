@@ -11,4 +11,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await 
 self.addEventListener('message',e=>{if(e.data==='save')e.waitUntil(save().then(ok=>e.source&&e.source.postMessage({t:'saved',ok})))});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;const font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname),mine=q.url.startsWith(self.registration.scope);if(!font&&!mine)return;
 e.respondWith((async()=>{const c=await caches.open(C),key=font?q.url:q.mode==='navigate'?abs('./'):u.origin+u.pathname,had=await c.match(key);if(font&&had)return had;
-try{const net=fetch(q);net.catch(()=>{});const r=had?await Promise.race([net,new Promise((_,no)=>setTimeout(()=>no(1),6000))]):await net;if(r.ok&&mine&&FILES.some(f=>abs(f)===key))e.waitUntil(c.put(key,r.clone()).catch(()=>{}));return r}catch(x){if(had)return had;throw x}})())});
+try{// the page itself is always checked with the website, never taken from the browser's own cache
+const net=q.mode==='navigate'?fetch(q.url,{cache:'no-cache',credentials:'same-origin'}):fetch(q);let late=false;
+// keep the newest file even when it arrives too late to be shown this time, or the old one would stay forever
+const keep=net.then(async r=>{if(!r.ok||!mine||!FILES.some(f=>abs(f)===key))return;const n=r.clone(),old=late&&had&&q.mode==='navigate'?await had_.text():null;if(old!=null){const t=await n.clone().text();await c.put(key,n);if(t!==old){const w=await self.clients.get(e.resultingClientId);w&&setTimeout(()=>w.postMessage({t:'new'}),4000)}}else await c.put(key,n)}).catch(()=>{});e.waitUntil(keep);const had_=had&&had.clone();
+const r=had?await Promise.race([net,new Promise((_,no)=>setTimeout(()=>{late=true;no(1)},6000))]):await net;return r}catch(x){if(had)return had;throw x}})())});
