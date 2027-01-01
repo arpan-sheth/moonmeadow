@@ -1300,10 +1300,10 @@ const UP=['wave','softwave','cheer','stretch','startle'];
 const pose1=()=>{gl.uniform4f(U.ang,AL[0],AL[1],cur.r,cur.g);gl.uniform4f(U.ang2,cur.h,cur.w,cur.p,0);gl.uniform4f(U.mv,cur.c,cur.n,cur.j,cur.b);gl.uniform4f(U.lag,hl,sl,0,0)};
 // h head tilt, n nod, w lean, p hips, c crouch, j jump, a/f raised arm and forearm, r/g other arm, b breath. tuck: the hand comes in front of her face
 const M={
-// trying things on: a skirt gets a twirl, a top gets pulled out to admire it, pants get a dance
-twirl:{t:3,mood:'joy',em:'heart',f:(u,o)=>{const e=sm(.05,.2,u)*(1-sm(.78,.93,u)),d=sm(0,.07,u)*(1-sm(.07,.16,u)),l=sm(.8,.88,u)*(1-sm(.89,1,u));o.s=sm(.1,.84,u)*PI*4;o.x=.44*e;o.r=-.4*e;o.g=.2*e;o.c=15*d+11*l;o.j=5*e;o.z=-.26*e;o.v=-1.2*e;o.w=-.045*e;o.p=-9*e+6*l;o.h=(.08+.05*s(u*PI*4))*e;if(S.look.chair)o.r=o.g=0}},
+// trying things on: a skirt gets a swish, a top gets pulled out to admire it, pants get a dance
+swish:{t:2.6,mood:'joy',em:'heart',f:(u,o)=>{const e=sm(.03,.16,u)*(1-sm(.78,.95,u)),b=s(u*PI*6)*e,l=sm(.82,.88,u)*(1-sm(.89,1,u));o.p=b*11;o.w=b*.05;o.h=-b*.07+.04*e;o.x=.2*e*Math.abs(b)+.06*e;o.r=-.2*e-.05*b;o.g=.1*e;o.j=Math.abs(b)*4;o.c=6*e*(1-Math.abs(b))+7*l;if(S.look.chair)o.r=o.g=0}},
 thanks:{t:3,mood:'soft',em:'heart',f:(u,o)=>{const e=sm(0,.16,u)*(1-sm(.74,.9,u)),k=.5-.5*Math.cos(sm(.14,.7,u)*PI*4),t=sm(.72,.84,u)*(1-sm(.9,1,u));o.k=e;o.l=(24+44*k)*e;o.n=(9-3*k)*e+9*t;o.h=(-.09+.05*k)*e-.07*t;o.p=s(u*PI*4)*5*e;o.b=4*k*e;o.c=8*t}},
-kicks:{t:3,mood:'sunny',em:'note',f:(u,o)=>{const c=sm(0,.07,u)*(1-sm(.09,.18,u)),e=sm(.12,.2,u)*(1-sm(.8,.92,u)),b=s((u-.16)/.66*PI*4)*e,l=Math.max(0,b),r=Math.max(0,-b);o.c=20*c;o.y=.5*l;o.z=-.5*r;o.p=-b*13;o.w=b*.07;o.h=-b*.07;o.j=(l+r)*9;o.r=(-.3-.16*l)*e;o.g=(.2*r-.1*l)*e;if(S.look.chair){o.r=o.g=0;o.s=s((u-.16)/.66*PI*4)*.8*e;o.h=b*.1;o.n=Math.abs(b)*5}}},
+kicks:{t:3,mood:'sunny',em:'note',f:(u,o)=>{const c=sm(0,.07,u)*(1-sm(.09,.18,u)),e=sm(.12,.2,u)*(1-sm(.8,.92,u)),b=s((u-.16)/.66*PI*4)*e,l=Math.max(0,b),r=Math.max(0,-b);o.c=20*c;o.y=.5*l;o.z=-.5*r;o.p=-b*13;o.w=b*.07;o.h=-b*.07;o.j=(l+r)*9;o.r=(-.3-.16*l)*e;o.g=(.2*r-.1*l)*e;if(S.look.chair){o.r=o.g=0;o.h=b*.1;o.n=Math.abs(b)*5}}},
 wave:{t:2.2,f:(u,o,e)=>{o.f=(s(u*PI*8)*.34+.04)*e;o.h=.05*e;o.w=-.02*e}},
 softwave:{t:1.8,f:(u,o,e)=>{o.f=s(u*PI*5)*.2*e;o.h=-.07*e;o.n=2*e}},
 admire:{t:2.6,f:(u,o,e)=>{o.h=(-.17+s(u*PI*2)*.07)*e;o.n=7*e;o.w=s(u*PI*2)*.045*e;o.p=s(u*PI*2)*12*e;o.r=-.2*e;o.g=-.12*e;o.a=.1*e}},
@@ -1349,7 +1349,7 @@ function backHead(c,o,L){const h=HAIR[L.hair],col=L.hair==='sprout'?TONES[L.skin
 const n=mk(912,1548),z=n.getContext('2d');z.drawImage(c,0,0);z.globalCompositeOperation='destination-in';for(const [x,y] of[[5,0],[-5,0],[0,5],[0,-5]])z.drawImage(c,x,y);fill(z,mix(col,'#5b4159',.06));if(L.hair!=='sprout'){z.globalCompositeOperation='source-atop';z.lineCap='round';for(let i=-4;i<=4;i++){z.strokeStyle=i%2?mix(col,'#4a2f3c',.3):mix(col,'#ffffff',.2);z.lineWidth=i%2?4:7;z.beginPath();z.moveTo(395+i*9,150);z.quadraticCurveTo(395+i*34,230,395+i*31,420);z.stroke()}}g.drawImage(n,0,0)}
 let tok=0;return{get ok(){return ok},react,get dbg(){return{cur,act:act&&act.n,live,hl,sl}},do:n=>start(n,1),hold(n,u){act={m:M[n],n,t:M[n].t*u}},
 // call right before the doll is redrawn: she shows off the new thing as soon as she is wearing it
-put(k){const b=IT[k];act=null;q=[];pend=!b?null:b.s==='top'?'thanks':b.s==='bottom'?SKIRT.includes(k)?'twirl':'kicks':null;return!!pend},
+put(k){const b=IT[k];act=null;q=[];pend=!b?null:b.s==='top'?'thanks':b.s==='bottom'?SKIRT.includes(k)?'swish':'kicks':null;return!!pend},
 show(el,ps,L){const d=el.firstChild,t=++tok,go=pend,mc=go&&mk(912,1548),kc=go&&mk(912,1548);d.append(cv);d.classList.add('pup');cv.style.cssText=`left:${BX/7.6}%;top:${BY/12.9}%;width:${BW/7.6}%;height:${BH/12.9}%`;const bc=mk(912,1548);if(!live)d.classList.add('wait');Promise.all([raised(d,L),...ps,paint(bc,'#head',{...L,blink:1},[1.2,0,0,1.2,0,0]),mc&&paint(mc,'#head',{...L,ex:M[go].mood},[1.2,0,0,1.2,0,0]).then(()=>go==='thanks'?paint(kc,'#head',{...L,ex:'soft',blink:1},[1.2,0,0,1.2,0,0]):backHead(mc,kc,L))]).then(([up])=>{if(t!==tok||!ok)return;jacket=L.oc;load(d,bc,up,mc,kc);if(go&&pend===go){pend=null;q=[];start(go,1)}d.classList.remove('wait');if(!raf){T0=performance.now();raf=requestAnimationFrame(tick)}})}}})();
 $('stage').addEventListener('click',()=>{if(Act.ok){Act.react('poke');chime(0)}});
 // ---------- other places to visit
